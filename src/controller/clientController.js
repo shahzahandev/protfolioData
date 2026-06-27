@@ -1,15 +1,21 @@
-const validator = require('express-validator')
 const Client = require('../models/Client');
-
+const validator = require('validator')
 
 exports.clientController = async (req, res) => {
     try {
         const { name, email, comment } = req.body;
 
         if (!name || !email || !comment) {
-            return res.status(400).json({
+            return res.json({
                 success: false,
                 message: "All fields are required"
+            });
+        }
+
+        if (!validator.isEmail(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address"
             });
         }
 
@@ -21,37 +27,35 @@ exports.clientController = async (req, res) => {
 
         await client.save();
 
-         return res.status(201).json({
+        return res.json({
             success: true,
-            message: "Message sent successfully",
+            message: "Your Message sent successfully",
             data: client
         });
 
     } catch (error) {
-        return res.status(500).json({
+        return res.json({
             success: false,
-            message: "Server error",
-            error: error.message
+            message: error.message,
         });
     }
 }
 
-exports.getClient = async(req, res) => {
+exports.getClient = async (req, res) => {
 
     try {
-    const client = await Client.find();
- 
-     return res.status(200).json({
-      success: true,
-      message: 'All client',
-      data: client
-    });
+        const client = await Client.find();
+
+        return res.json({
+            success: true,
+            message: 'All client',
+            data: client
+        });
 
     } catch (error) {
-           return res.status(500).json({
-      success: false,
-      message: "Server error"
-    });
+        return res.json({
+            success: false,
+            message: "Server error"
+        });
     }
-
 }
